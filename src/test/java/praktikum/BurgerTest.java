@@ -12,24 +12,24 @@ public class BurgerTest {
 
     private Burger burger;
     private Bun bunMock;
-    private Ingredient ingredientMock1;
-    private Ingredient ingredientMock2;
+    private Ingredient fillingMock;
+    private Ingredient sauceMock;
 
     @Before
     public void setUp() {
         burger = new Burger();
 
         bunMock = mock(Bun.class);
-        ingredientMock1 = mock(Ingredient.class);
-        ingredientMock2 = mock(Ingredient.class);
+        fillingMock = mock(Ingredient.class);
+        sauceMock = mock(Ingredient.class);
 
         when(bunMock.getName()).thenReturn("black bun");
 
-        when(ingredientMock1.getName()).thenReturn("cutlet");
-        when(ingredientMock1.getType()).thenReturn(IngredientType.FILLING);
+        when(fillingMock.getName()).thenReturn("cutlet");
+        when(fillingMock.getType()).thenReturn(IngredientType.FILLING);
 
-        when(ingredientMock2.getName()).thenReturn("hot sauce");
-        when(ingredientMock2.getType()).thenReturn(IngredientType.SAUCE);
+        when(sauceMock.getName()).thenReturn("hot sauce");
+        when(sauceMock.getType()).thenReturn(IngredientType.SAUCE);
     }
 
     @Test
@@ -40,48 +40,89 @@ public class BurgerTest {
 
     @Test
     public void testAddIngredient() {
-        burger.addIngredient(ingredientMock1);
+        burger.addIngredient(fillingMock);
         assertEquals(1, burger.ingredients.size());
-        assertEquals(ingredientMock1, burger.ingredients.get(0));
     }
 
     @Test
-    public void testRemoveIngredient() {
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
+    public void testAddIngredientAddsCorrectElement() {
+        burger.addIngredient(fillingMock);
+        assertEquals(fillingMock, burger.ingredients.get(0));
+    }
+
+    @Test
+    public void testRemoveIngredientSize() {
+        burger.addIngredient(fillingMock);
+        burger.addIngredient(sauceMock);
 
         burger.removeIngredient(0);
 
         assertEquals(1, burger.ingredients.size());
-        assertEquals(ingredientMock2, burger.ingredients.get(0));
     }
 
     @Test
-    public void testMoveIngredient() {
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
+    public void testRemoveIngredientShiftsElements() {
+        burger.addIngredient(fillingMock);
+        burger.addIngredient(sauceMock);
+
+        burger.removeIngredient(0);
+
+        assertEquals(sauceMock, burger.ingredients.get(0));
+    }
+
+    @Test
+    public void testMoveIngredientPlacesSecondOnFirstPosition() {
+        burger.addIngredient(fillingMock);
+        burger.addIngredient(sauceMock);
 
         burger.moveIngredient(0, 1);
 
-        assertEquals(ingredientMock2, burger.ingredients.get(0));
-        assertEquals(ingredientMock1, burger.ingredients.get(1));
+        assertEquals(sauceMock, burger.ingredients.get(0));
     }
 
     @Test
-    public void testGetReceipt() {
+    public void testMoveIngredientPlacesFirstOnSecondPosition() {
+        burger.addIngredient(fillingMock);
+        burger.addIngredient(sauceMock);
+
+        burger.moveIngredient(0, 1);
+
+        assertEquals(fillingMock, burger.ingredients.get(1));
+    }
+
+    @Test
+    public void testReceiptContainsBunName() {
         when(bunMock.getPrice()).thenReturn(100f);
-        when(ingredientMock1.getPrice()).thenReturn(20f);
-        when(ingredientMock2.getPrice()).thenReturn(10f);
-
         burger.setBuns(bunMock);
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
-
         String receipt = burger.getReceipt();
 
         assertTrue(receipt.contains("(==== black bun ====)"));
+    }
+
+    @Test
+    public void testReceiptContainsFilling() {
+        burger.setBuns(bunMock);
+        burger.addIngredient(fillingMock);
+        String receipt = burger.getReceipt();
+
         assertTrue(receipt.contains("= filling cutlet ="));
+    }
+
+    @Test
+    public void testReceiptContainsSauce() {
+        burger.setBuns(bunMock);
+        burger.addIngredient(sauceMock);
+        String receipt = burger.getReceipt();
+
         assertTrue(receipt.contains("= sauce hot sauce ="));
+    }
+
+    @Test
+    public void testReceiptContainsPriceLine() {
+        when(bunMock.getPrice()).thenReturn(100f);
+        burger.setBuns(bunMock);
+        String receipt = burger.getReceipt();
+
         assertTrue(receipt.contains("Price:"));
     }
 }

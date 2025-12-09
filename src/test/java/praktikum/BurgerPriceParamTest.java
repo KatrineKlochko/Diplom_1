@@ -16,18 +16,18 @@ import static org.mockito.Mockito.when;
 public class BurgerPriceParamTest {
 
     private final float bunPrice;
-    private final float ing1Price;
-    private final float ing2Price;
+    private final float saucePrice;
+    private final float fillingPrice;
 
     private Burger burger;
     private Bun bunMock;
-    private Ingredient ingredientMock1;
-    private Ingredient ingredientMock2;
+    private Ingredient sauceMock;
+    private Ingredient fillingMock;
 
-    public BurgerPriceParamTest(float bunPrice, float ing1Price, float ing2Price) {
+    public BurgerPriceParamTest(float bunPrice, float saucePrice, float fillingPrice) {
         this.bunPrice = bunPrice;
-        this.ing1Price = ing1Price;
-        this.ing2Price = ing2Price;
+        this.saucePrice = saucePrice;
+        this.fillingPrice = fillingPrice;
     }
 
     @Parameterized.Parameters(name = "bun={0}, ing1={1}, ing2={2}")
@@ -44,28 +44,28 @@ public class BurgerPriceParamTest {
         burger = new Burger();
 
         bunMock = mock(Bun.class);
-        ingredientMock1 = mock(Ingredient.class);
-        ingredientMock2 = mock(Ingredient.class);
+        sauceMock = mock(Ingredient.class);
+        fillingMock = mock(Ingredient.class);
 
         when(bunMock.getPrice()).thenReturn(bunPrice);
         when(bunMock.getName()).thenReturn("white bun");
 
-        when(ingredientMock1.getPrice()).thenReturn(ing1Price);
-        when(ingredientMock1.getType()).thenReturn(IngredientType.FILLING);
-        when(ingredientMock1.getName()).thenReturn("dinosaur");
+        when(sauceMock.getPrice()).thenReturn(saucePrice);
+        when(sauceMock.getType()).thenReturn(IngredientType.FILLING);
+        when(sauceMock.getName()).thenReturn("dinosaur");
 
-        when(ingredientMock2.getPrice()).thenReturn(ing2Price);
-        when(ingredientMock2.getType()).thenReturn(IngredientType.SAUCE);
-        when(ingredientMock2.getName()).thenReturn("sour cream");
+        when(fillingMock.getPrice()).thenReturn(fillingPrice);
+        when(fillingMock.getType()).thenReturn(IngredientType.SAUCE);
+        when(fillingMock.getName()).thenReturn("sour cream");
     }
 
     @Test
     public void testGetPriceParameterized() {
         burger.setBuns(bunMock);
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
+        burger.addIngredient(sauceMock);
+        burger.addIngredient(fillingMock);
 
-        float expected = bunPrice * 2 + ing1Price + ing2Price;
+        float expected = bunPrice * 2 + saucePrice + fillingPrice;
         assertEquals(expected, burger.getPrice(), 0.0001);
     }
 }
